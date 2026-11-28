@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-11-27
+
 ### Added
 
 - `SettingsPage`: a tabbed admin page for a `Settings` option. Every tab is in one form with one
@@ -94,7 +96,8 @@ All notable changes to this project are documented here. The format follows
 - Multisite support: network activation and uninstall, new-site setup, table cleanup on site deletion.
 - Deactivation survey with configurable reasons, local storage, a remote handler and consent for the site URL.
 
-[Unreleased]: https://github.com/bignall/wp-foundation/compare/0.1.4...HEAD
+[Unreleased]: https://github.com/bignall/wp-foundation/compare/0.1.5...HEAD
+[0.1.5]: https://github.com/bignall/wp-foundation/compare/0.1.4...0.1.5
 [0.1.4]: https://github.com/bignall/wp-foundation/compare/0.1.3...0.1.4
 [0.1.3]: https://github.com/bignall/wp-foundation/compare/0.1.2...0.1.3
 [0.1.2]: https://github.com/bignall/wp-foundation/compare/v0.1.1...0.1.2
