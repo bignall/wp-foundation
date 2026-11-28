@@ -1,0 +1,118 @@
+/* WP Foundation share links. Restyle with --wpf-share-accent, --wpf-share-gap and --wpf-share-size. */
+.wpf-share {
+	--wpf-share-accent: var(--primary, #1e1e1e);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--wpf-share-gap, 0.5rem);
+	margin: var(--space-m, 1.25rem) 0;
+	font-size: var(--text-s, 0.9rem);
+}
+.wpf-share .wpf-share__label {
+	margin-inline-end: 0.25rem;
+	font-weight: 600;
+}
+.wpf-share .wpf-share__link {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.3em 0.85em;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	line-height: 1.4;
+	text-decoration: none;
+	cursor: pointer;
+}
+.wpf-share .wpf-share__link:hover,
+.wpf-share .wpf-share__link:focus-visible {
+	color: var(--wpf-share-accent);
+}
+.wpf-share .wpf-share__link:focus-visible {
+	outline: 2px solid var(--wpf-share-accent);
+	outline-offset: 2px;
+}
+.wpf-share .wpf-share__link[hidden] {
+	display: none;
+}
+.wpf-share .wpf-share__copied {
+	font-weight: 600;
+}
+.wpf-share .wpf-share__link--icon {
+	position: relative;
+	justify-content: center;
+	inline-size: var(--wpf-share-size, 2.5rem);
+	block-size: var(--wpf-share-size, 2.5rem);
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--wpf-share-bg, var(--wpf-share-accent));
+	color: #fff;
+	transition: transform 0.12s ease, filter 0.12s ease;
+}
+.wpf-share .wpf-share__link--icon:hover,
+.wpf-share .wpf-share__link--icon:focus-visible {
+	color: #fff;
+	filter: brightness(1.12);
+	transform: translateY(-2px);
+}
+.wpf-share .wpf-share__link--facebook { --wpf-share-bg: #1877f2; }
+.wpf-share .wpf-share__link--x { --wpf-share-bg: #000; }
+.wpf-share .wpf-share__link--bluesky { --wpf-share-bg: #1185fe; }
+.wpf-share .wpf-share__link--threads { --wpf-share-bg: #000; }
+.wpf-share .wpf-share__link--linkedin { --wpf-share-bg: #0a66c2; }
+.wpf-share .wpf-share__link--pinterest { --wpf-share-bg: #e60023; }
+.wpf-share .wpf-share__link--whatsapp { --wpf-share-bg: #1a8d4a; }
+.wpf-share .wpf-share__icon {
+	display: block;
+	flex: none;
+}
+.wpf-share .wpf-share__link--icon[data-wpf-tip]::after {
+	content: attr(data-wpf-tip);
+	position: absolute;
+	inset-block-end: calc(100% + 0.5rem);
+	inset-inline-start: 50%;
+	z-index: 5;
+	padding: 0.35em 0.7em;
+	border-radius: 999px;
+	background: var(--wpf-share-tip-bg, #1e1e1e);
+	color: #fff;
+	font-size: 0.75rem;
+	font-weight: 700;
+	line-height: 1.2;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	transform: translate(-50%, 0.2rem);
+	transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.wpf-share .wpf-share__link--icon[data-wpf-tip]:hover::after,
+.wpf-share .wpf-share__link--icon[data-wpf-tip]:focus-visible::after {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+@media (hover: none) {
+	.wpf-share .wpf-share__link--icon[data-wpf-tip]::after {
+		display: none;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.wpf-share .wpf-share__link--icon,
+	.wpf-share .wpf-share__link--icon[data-wpf-tip]::after {
+		transition: none;
+	}
+	.wpf-share .wpf-share__link--icon:hover,
+	.wpf-share .wpf-share__link--icon:focus-visible {
+		transform: none;
+	}
+}
+/* For themes without WordPress's screen-reader-text class. */
+.wpf-share .screen-reader-text {
+	position: absolute !important;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

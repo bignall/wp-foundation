@@ -24,6 +24,8 @@
 | `{prefix}_deactivation_reasons` | `list<Reason>` | Survey reasons. |
 | `{prefix}_show_deactivation_survey` | `bool` | Whether to show the survey. |
 | `{prefix}_deactivation_feedback_request` | `array` | `wp_remote_post()` arguments used by `RemoteHandler`. |
+| `wp_foundation_share_links` | `array $links`, `string $url` | Share links shown by `ShareLinks`: key => `[ label, url ]`. Same name in prefixed copies. |
+| `wp_foundation_seo_plugin` | `string $name` | Name an SEO plugin that writes its own share tags, so `ShareTags` prints nothing. |
 
 ## Options created by the framework
 

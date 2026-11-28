@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `Share\ShareLinks`: a row of share links (Facebook, X, Bluesky, Threads, LinkedIn, Pinterest,
+  WhatsApp, Reddit, email), with Copy link and the phone's share sheet. Plain links, no
+  third-party scripts; inlined styles and script. Filter `wp_foundation_share_links`.
+- `Share\ShareTags`: Open Graph and X card tags from a resolver, which step aside for SEO plugins
+  and hand Yoast SEO and Rank Math the image. `ShareTags::forPost()` builds the data for a post.
+- `Share\Icons`: the share icons plus profile and support icons (Mastodon, heart, coffee, star,
+  RSS), as inline SVG in `currentColor`. See [Share links and share tags](docs/share.md).
+
 ## [0.1.5] - 2026-11-27
 
 ### Added

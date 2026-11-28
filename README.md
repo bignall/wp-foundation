@@ -115,6 +115,9 @@ only included if the user ticks a consent box. See [docs/deactivation-survey.md]
 - `$plugin->notices()->flash( 'success', 'Saved.' )` shows a notice on the user's next admin page,
   for forms that redirect after saving. Detail items are plain text, or
   `array( 'text' => ..., 'url' => ... )` to print an escaped link.
+- `( new Share\ShareLinks() )->render( $url, $title )` prints share links with no third-party
+  scripts, and `Share\ShareTags` prints Open Graph and X card tags unless an SEO plugin does. See
+  [docs/share.md](docs/share.md).
 
 ## Documentation
 
@@ -128,6 +131,7 @@ only included if the user ticks a consent box. See [docs/deactivation-survey.md]
 - [Settings](docs/settings.md)
 - [Settings page](docs/settings-page.md)
 - [Flash notices](docs/notices.md)
+- [Share links and share tags](docs/share.md)
 - [Prefixing with Strauss](docs/prefixing.md)
 - [Release builds](docs/releasing.md)
 - [Hooks reference](docs/hooks.md)
