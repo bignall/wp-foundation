@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Bignall\WPFoundation\Tests\Unit;
 
 use Bignall\WPFoundation\Settings\Settings;
+use Bignall\WPFoundation\Settings\SettingsPage;
 use Brain\Monkey\Actions;
 use Brain\Monkey\Functions;
 
@@ -162,5 +163,45 @@ final class SettingsTest extends TestCase {
 			),
 			$this->options['acme_settings']
 		);
+	}
+
+	public function test_secret_keeps_clears_or_replaces_the_saved_value(): void {
+		Functions\when( 'sanitize_text_field' )->alias( static fn ( string $s ): string => trim( strip_tags( $s ) ) );
+		$this->options['acme_settings'] = array( 'api_key' => 'sk-old' );
+		$settings                       = $this->settings();
+
+		self::assertSame( 'sk-old', $settings->secret( array( 'api_key' => '' ), 'api_key' ), 'Left empty: kept.' );
+		self::assertSame( 'sk-old', $settings->secret( array(), 'api_key' ) );
+		self::assertSame( 'sk-new', $settings->secret( array( 'api_key' => '  <b>sk-new</b> ' ), 'api_key' ) );
+		self::assertSame(
+			'',
+			$settings->secret(
+				array(
+					'api_key'       => 'sk-new',
+					'api_key_clear' => '1',
+				),
+				'api_key'
+			),
+			'Removing wins.'
+		);
+		self::assertSame( 'sk-old', $settings->secret( array( 'api_key' => array( 'x' ) ), 'api_key' ), 'Not a string: kept.' );
+		self::assertSame( '', $settings->secret( array(), 'missing' ) );
+	}
+
+	public function test_plugin_settings_page_adds_its_option_and_registers_in_admin(): void {
+		Functions\when( 'is_admin' )->justReturn( true );
+		Functions\when( 'did_action' )->justReturn( 0 );
+		Functions\when( 'register_activation_hook' )->justReturn( null );
+		Functions\when( 'register_deactivation_hook' )->justReturn( null );
+		$settings = $this->settings();
+		$page     = new SettingsPage( $settings, 'acme-settings', 'Acme' );
+		$plugin   = $this->plugin()->settingsPage( $page );
+
+		self::assertSame( $settings, $plugin->setting( 'acme_settings' ) );
+		self::assertSame( $page, $plugin->settingsPageFor( 'acme-settings' ) );
+		self::assertNull( $plugin->settingsPageFor( 'other' ) );
+
+		Actions\expectAdded( 'admin_menu' )->once()->with( array( $page, 'addMenu' ) );
+		$plugin->boot();
 	}
 }

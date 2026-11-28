@@ -5,7 +5,7 @@
 	"license": "GPL-2.0-or-later",
 	"scripts": {
 		"site:build": "node site/build.mjs",
-		"test:browser": "node tests/Browser/deactivation-survey.test.js"
+		"test:browser": "node tests/Browser/deactivation-survey.test.js && node tests/Browser/settings-page.test.js"
 	},
 	"devDependencies": {
 		"highlight.js": "^11.12.0",

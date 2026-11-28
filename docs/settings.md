@@ -78,3 +78,12 @@ $settings->update( [ 'limit' => 50 ] );   // Other keys keep their values.
 
 A checkbox that isn't ticked isn't submitted at all, so the sanitize callback should treat a
 missing key as "off" rather than keeping the old value.
+
+For a whole page, with tabs, one Save button and ready-made fields, see
+[Settings page](settings-page.md).
+
+## Secrets
+
+`$current->secret( $input, 'api_key' )` is the value to save for a secret field that's never printed
+back: the typed value if there is one, '' if its `api_key_clear` box is ticked, and otherwise the
+saved value. See [Settings page](settings-page.md#secrets).

@@ -109,6 +109,9 @@ only included if the user ticks a consent box. See [docs/deactivation-survey.md]
 
 - `$plugin->requestRewriteFlush()` rebuilds rewrite rules at the end of the next `init`, for example
   after a settings page changes a URL prefix.
+- `$plugin->settingsPage( $page )` adds a tabbed settings page for a `Settings` option: one Save
+  button for every tab, unsaved-change warnings, field helpers, and secret fields that browsers and
+  password managers can't fill in. See [docs/settings-page.md](docs/settings-page.md).
 - `$plugin->notices()->flash( 'success', 'Saved.' )` shows a notice on the user's next admin page,
   for forms that redirect after saving. Detail items are plain text, or
   `array( 'text' => ..., 'url' => ... )` to print an escaped link.
@@ -123,6 +126,7 @@ only included if the user ticks a consent box. See [docs/deactivation-survey.md]
 - [Deactivation survey](docs/deactivation-survey.md)
 - [Multisite](docs/multisite.md)
 - [Settings](docs/settings.md)
+- [Settings page](docs/settings-page.md)
 - [Flash notices](docs/notices.md)
 - [Prefixing with Strauss](docs/prefixing.md)
 - [Release builds](docs/releasing.md)

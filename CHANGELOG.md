@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `SettingsPage`: a tabbed admin page for a `Settings` option. Every tab is in one form with one
+  sticky Save button; tabs with unsaved changes are marked, leaving asks first, Cmd/Ctrl+S saves,
+  and saving comes back to the same tab. `#anchor` links open the tab holding the target. Add it
+  with `Plugin::settingsPage()`; `Plugin::settingsPageFor( $slug )` returns it.
+  See [Settings page](docs/settings-page.md).
+- `Fields`: rows for a settings page (text, textarea, number, checkbox, radio, select, time,
+  colour, media, secret, custom HTML and raw rows). Secret fields, and text fields with
+  `guard: true`, can't be filled in by browsers or password managers such as LastPass.
+- `Settings::secret()`: the sanitize rule for secret fields (blank keeps the saved value, the
+  "remove" box clears it).
+
 ## [0.1.4] - 2026-11-18
 
 ### Added

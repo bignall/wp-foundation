@@ -29,6 +29,11 @@ namespace Bignall\WPFoundation\Settings;
 final class Settings {
 
 	/**
+	 * Added to a secret's key for its "remove the saved value" box, e.g. `api_key_clear`.
+	 */
+	public const CLEAR_SUFFIX = '_clear';
+
+	/**
 	 * Request cache, per site: blog ID => merged values.
 	 *
 	 * @var array<int, array<string, mixed>>
@@ -152,6 +157,31 @@ final class Settings {
 			$name .= '[' . $part . ']';
 		}
 		return $name;
+	}
+
+	/**
+	 * The value to save for a secret field (`Fields::secret()`), for a sanitize callback. Secrets
+	 * are never printed back, so their field is empty unless a new one was typed in:
+	 *
+	 * - the "remove" box is ticked: '' (cleared);
+	 * - something was typed in: that, trimmed and with tags and line breaks removed;
+	 * - the field was left empty: the saved value, unchanged.
+	 *
+	 *     'api_key' => $current->secret( $input, 'api_key' ),
+	 *
+	 * @param array<string, mixed> $input Submitted values.
+	 * @param string               $key   Key.
+	 */
+	public function secret( array $input, string $key ): string {
+		if ( ! empty( $input[ $key . self::CLEAR_SUFFIX ] ) ) {
+			return '';
+		}
+		$typed = isset( $input[ $key ] ) && is_scalar( $input[ $key ] ) ? trim( sanitize_text_field( (string) $input[ $key ] ) ) : '';
+		if ( '' !== $typed ) {
+			return $typed;
+		}
+		$saved = $this->get( $key, '' );
+		return is_scalar( $saved ) ? (string) $saved : '';
 	}
 
 	/**
