@@ -132,6 +132,7 @@ only included if the user ticks a consent box. See [docs/deactivation-survey.md]
 - [Settings page](docs/settings-page.md)
 - [Flash notices](docs/notices.md)
 - [Share links and share tags](docs/share.md)
+- [Daily jobs, webhooks and rotation](docs/daily-webhook-rotation.md)
 - [Prefixing with Strauss](docs/prefixing.md)
 - [Release builds](docs/releasing.md)
 - [Hooks reference](docs/hooks.md)

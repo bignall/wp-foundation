@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `Schedule\DailyJob`: runs a task once a day at a set time, queued on WP-Cron when a request
+  notices it's due, with an hourly backup check and a lock.
+- `Http\Webhook`: signed JSON posts (`sha256=` HMAC header) and `verify()` for receivers.
+- `Content\Rotation`: picks the next item to feature, never-shared first, nothing repeated within a
+  set number of days. See [Daily jobs, webhooks and rotation](docs/daily-webhook-rotation.md).
+
 ## [0.1.6] - 2026-11-28
 
 ### Added
