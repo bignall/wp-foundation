@@ -93,10 +93,14 @@ jobs:
       - run: composer test:integration
 
   browser:
-    name: Browser (deactivation survey)
+    name: Browser (deactivation survey, settings page)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
       - uses: actions/setup-node@v7
         with:
           node-version: '22'

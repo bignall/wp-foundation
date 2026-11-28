@@ -17,6 +17,7 @@ use Bignall\WPFoundation\Feedback\DeactivationSurvey;
 use Bignall\WPFoundation\Lifecycle\Lifecycle;
 use Bignall\WPFoundation\Requirements\Requirements;
 use Bignall\WPFoundation\Settings\Settings;
+use Bignall\WPFoundation\Settings\SettingsPage;
 use Bignall\WPFoundation\Tasks\ContentTask;
 use Bignall\WPFoundation\Tasks\CronTask;
 use Bignall\WPFoundation\Tasks\OptionsTask;
@@ -98,6 +99,13 @@ final class Plugin {
 	 * @var array<string, Settings>
 	 */
 	private array $settings = array();
+
+	/**
+	 * Settings pages, keyed by slug.
+	 *
+	 * @var array<string, SettingsPage>
+	 */
+	private array $settingsPages = array();
 
 	private bool $booted = false;
 	private bool $ready  = false;
@@ -232,6 +240,25 @@ final class Plugin {
 			$this->sharedTask( OptionsTask::class )->add( array( $setting->name() => $setting->defaults() ), $setting->autoload(), true );
 			if ( $this->booted ) {
 				$setting->register();
+			}
+		}
+		return $this;
+	}
+
+	/**
+	 * Add tabbed settings pages (see `SettingsPage`). Each page's option is also passed to
+	 * `settings()`, if it hasn't been already.
+	 *
+	 * @param SettingsPage ...$pages Pages.
+	 */
+	public function settingsPage( SettingsPage ...$pages ): self {
+		foreach ( $pages as $page ) {
+			if ( ! isset( $this->settings[ $page->settings()->name() ] ) ) {
+				$this->settings( $page->settings() );
+			}
+			$this->settingsPages[ $page->slug() ] = $page;
+			if ( $this->booted && is_admin() ) {
+				$page->register();
 			}
 		}
 		return $this;
@@ -436,6 +463,9 @@ final class Plugin {
 
 		if ( is_admin() ) {
 			$this->notices()->register();
+			foreach ( $this->settingsPages as $page ) {
+				$page->register();
+			}
 		}
 
 		if ( did_action( 'plugins_loaded' ) ) {
@@ -485,6 +515,15 @@ final class Plugin {
 	 */
 	public function setting( string $option ): ?Settings {
 		return $this->settings[ $option ] ?? null;
+	}
+
+	/**
+	 * A page passed to `settingsPage()`, by slug.
+	 *
+	 * @param string $slug Page slug.
+	 */
+	public function settingsPageFor( string $slug ): ?SettingsPage {
+		return $this->settingsPages[ $slug ] ?? null;
 	}
 
 	/**
