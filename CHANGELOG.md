@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-11-28
+
 ### Added
 
 - `Schedule\DailyJob`: runs a task once a day at a set time, queued on WP-Cron when a request
@@ -116,7 +118,8 @@ All notable changes to this project are documented here. The format follows
 - Multisite support: network activation and uninstall, new-site setup, table cleanup on site deletion.
 - Deactivation survey with configurable reasons, local storage, a remote handler and consent for the site URL.
 
-[Unreleased]: https://github.com/bignall/wp-foundation/compare/0.1.6...HEAD
+[Unreleased]: https://github.com/bignall/wp-foundation/compare/0.1.7...HEAD
+[0.1.7]: https://github.com/bignall/wp-foundation/compare/0.1.6...0.1.7
 [0.1.6]: https://github.com/bignall/wp-foundation/compare/0.1.5...0.1.6
 [0.1.5]: https://github.com/bignall/wp-foundation/compare/0.1.4...0.1.5
 [0.1.4]: https://github.com/bignall/wp-foundation/compare/0.1.3...0.1.4
