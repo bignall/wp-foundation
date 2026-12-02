@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-02
+
 ### Added
 
 - `Support\Support`: a box on the plugin's own admin screens asking for support, with optional free
@@ -132,7 +134,8 @@ All notable changes to this project are documented here. The format follows
 - Multisite support: network activation and uninstall, new-site setup, table cleanup on site deletion.
 - Deactivation survey with configurable reasons, local storage, a remote handler and consent for the site URL.
 
-[Unreleased]: https://github.com/bignall/wp-foundation/compare/0.1.7...HEAD
+[Unreleased]: https://github.com/bignall/wp-foundation/compare/0.1.8...HEAD
+[0.1.8]: https://github.com/bignall/wp-foundation/compare/0.1.7...0.1.8
 [0.1.7]: https://github.com/bignall/wp-foundation/compare/0.1.6...0.1.7
 [0.1.6]: https://github.com/bignall/wp-foundation/compare/0.1.5...0.1.6
 [0.1.5]: https://github.com/bignall/wp-foundation/compare/0.1.4...0.1.5
