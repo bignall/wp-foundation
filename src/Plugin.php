@@ -18,6 +18,7 @@ use Bignall\WPFoundation\Lifecycle\Lifecycle;
 use Bignall\WPFoundation\Requirements\Requirements;
 use Bignall\WPFoundation\Settings\Settings;
 use Bignall\WPFoundation\Settings\SettingsPage;
+use Bignall\WPFoundation\Support\Support;
 use Bignall\WPFoundation\Tasks\ContentTask;
 use Bignall\WPFoundation\Tasks\CronTask;
 use Bignall\WPFoundation\Tasks\OptionsTask;
@@ -56,6 +57,7 @@ final class Plugin {
 	private Lifecycle $lifecycle;
 	private ?DeactivationSurvey $survey = null;
 	private ?Notices $notices           = null;
+	private ?Support $support           = null;
 
 	/**
 	 * How to find the version of an install that predates the framework: an option name, or a
@@ -418,6 +420,20 @@ final class Plugin {
 	}
 
 	/**
+	 * Add a support box, with optional free registration, to the plugin's own admin screens.
+	 * See `Support`.
+	 *
+	 * @param Support $support Support box configuration.
+	 */
+	public function support( Support $support ): self {
+		$this->support = $support;
+		if ( $this->booted ) {
+			$support->register( $this );
+		}
+		return $this;
+	}
+
+	/**
 	 * Choose whether uninstalling deletes the plugin's data (options, tables, roles, ...).
 	 *
 	 * @param bool|callable(Plugin): bool $delete A boolean, or a callback evaluated at uninstall time,
@@ -456,6 +472,7 @@ final class Plugin {
 		}
 
 		$this->survey?->register( $this );
+		$this->support?->register( $this );
 
 		foreach ( $this->settings as $setting ) {
 			$setting->register();
@@ -524,6 +541,22 @@ final class Plugin {
 	 */
 	public function settingsPageFor( string $slug ): ?SettingsPage {
 		return $this->settingsPages[ $slug ] ?? null;
+	}
+
+	/**
+	 * Pages passed to `settingsPage()`, in the order they were added.
+	 *
+	 * @return list<SettingsPage>
+	 */
+	public function settingsPageList(): array {
+		return array_values( $this->settingsPages );
+	}
+
+	/**
+	 * The support box, if added with `support()`.
+	 */
+	public function supportBox(): ?Support {
+		return $this->support;
 	}
 
 	/**

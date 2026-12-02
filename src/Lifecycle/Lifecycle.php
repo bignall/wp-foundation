@@ -161,7 +161,7 @@ final class Lifecycle {
 			$task->uninstall( $this->plugin );
 		}
 
-		foreach ( array( 'version', 'installed_at', 'upgrade_lock', 'upgrade_error', 'deactivation_feedback', 'flush_rewrite_rules' ) as $key ) {
+		foreach ( array( 'version', 'installed_at', 'upgrade_lock', 'upgrade_error', 'deactivation_feedback', 'flush_rewrite_rules', 'registration' ) as $key ) {
 			delete_option( $this->plugin->optionName( $key ) );
 		}
 	}

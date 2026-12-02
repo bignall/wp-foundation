@@ -118,6 +118,10 @@ only included if the user ticks a consent box. See [docs/deactivation-survey.md]
 - `( new Share\ShareLinks() )->render( $url, $title )` prints share links with no third-party
   scripts, and `Share\ShareTags` prints Open Graph and X card tags unless an SEO plugin does. See
   [docs/share.md](docs/share.md).
+- `$plugin->support( Support::make( $url ) )` adds a box to the plugin's own admin screens that
+  asks for support and can offer free registration, built for the WordPress.org guidelines: no
+  gating, nothing sent until the form is submitted, and a separate unticked box for marketing
+  email. See [docs/support.md](docs/support.md).
 
 ## Documentation
 
@@ -132,6 +136,7 @@ only included if the user ticks a consent box. See [docs/deactivation-survey.md]
 - [Settings page](docs/settings-page.md)
 - [Flash notices](docs/notices.md)
 - [Share links and share tags](docs/share.md)
+- [Support box and registration](docs/support.md)
 - [Daily jobs, webhooks and rotation](docs/daily-webhook-rotation.md)
 - [Prefixing with Strauss](docs/prefixing.md)
 - [Release builds](docs/releasing.md)

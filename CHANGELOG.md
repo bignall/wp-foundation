@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `Support\Support`: a box on the plugin's own admin screens asking for support, with optional free
+  registration, and a footer line linking to the support page and the WordPress.org review form.
+  Nothing is sent until the form is submitted; marketing email has its own unticked checkbox; each
+  user can hide the box. Plugins can share one registration with `group()`. Add it with
+  `Plugin::support()`. See [Support box and registration](docs/support.md).
+- `Support\Handlers\RemoteRegistrationHandler`: POSTs registrations as JSON and waits for a 2xx.
+- `Plugin::settingsPageList()` and `Plugin::supportBox()`.
+
+### Changed
+
+- Uninstall also deletes `{prefix}_registration` when data deletion is on.
+
 ## [0.1.7] - 2026-11-28
 
 ### Added

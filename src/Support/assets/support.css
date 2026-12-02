@@ -1,0 +1,61 @@
+.wpf-support {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 32px;
+	margin: 16px 20px 16px 0;
+	padding: 16px 20px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-left: 4px solid #2271b1;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.wpf-support__main,
+.wpf-support__register {
+	flex: 1 1 280px;
+	max-width: 480px;
+}
+
+.wpf-support__heading {
+	margin: 0 0 4px;
+	font-size: 15px;
+}
+
+.wpf-support__subheading {
+	margin: 0 0 4px;
+	font-size: 13px;
+}
+
+.wpf-support__text,
+.wpf-support p {
+	margin: 4px 0 8px;
+}
+
+.wpf-support__perks {
+	margin: 0 0 8px 18px;
+	list-style: disc;
+}
+
+.wpf-support__field label {
+	display: block;
+	font-weight: 600;
+}
+
+.wpf-support__field input {
+	width: 100%;
+	max-width: 320px;
+}
+
+.wpf-support__privacy {
+	color: #646970;
+	font-size: 12px;
+}
+
+.wpf-support__hide {
+	position: absolute;
+	top: 8px;
+	right: 12px;
+	margin: 0;
+	font-size: 12px;
+}
