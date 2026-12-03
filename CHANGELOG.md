@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `Support\Support`: once registered, the box offers **Wrong address? Register with a different
+  email**, which forgets the registration on the site so the form shows again.
+
 ## [0.1.9] - 2026-12-02
 
 ### Added

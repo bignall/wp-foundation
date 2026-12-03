@@ -180,6 +180,10 @@ final class SupportTest extends TestCase {
 		self::assertStringContainsString( 'Thanks for registering, Rosa.', $html );
 		self::assertStringNotContainsString( 'wpf_support[email]', $html );
 		self::assertStringContainsString( 'Support development', $html );
+		self::assertStringContainsString( 'action=acme_bookings_support_forget&_wpnonce=abc', $html, 'Offers to register with a different email.' );
+
+		$this->support( $this->handler() )->forget( $plugin );
+		self::assertStringContainsString( 'wpf_support[email]', $this->support( $this->handler() )->render( $plugin ), 'Forgetting brings the form back.' );
 	}
 
 	public function test_with_email_confirmation_the_box_says_to_confirm(): void {

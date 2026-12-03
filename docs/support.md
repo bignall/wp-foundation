@@ -65,7 +65,9 @@ address and passes a `Registration` to your handler. The registration is stored 
 if the handler returns true. The user sees a success or error notice either way. After that, the
 form is replaced by "Thanks for registering". If your receiving end emails a confirmation link
 (double opt-in), pass `confirmByEmail: true` to `registration()`: the notice and the box then
-tell people to click it, and to check their spam folder.
+tell people to click it, and to check their spam folder. The thanks also has a **Wrong address? Register with a
+different email** link, which forgets the registration on the site (`forget()`) so the form shows
+again.
 
 ### Sending to your own endpoint
 

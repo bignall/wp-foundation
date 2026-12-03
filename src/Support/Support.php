@@ -301,7 +301,7 @@ final class Support {
 	 * `admin-post.php` action names.
 	 *
 	 * @param Plugin $plugin The plugin.
-	 * @param string $what   'register', 'dismiss' or 'show'.
+	 * @param string $what   'register', 'dismiss', 'show' or 'forget'.
 	 */
 	public function action( Plugin $plugin, string $what ): string {
 		return "{$plugin->prefix()}_support_{$what}";
@@ -337,6 +337,12 @@ final class Support {
 			'admin_post_' . $this->action( $plugin, 'show' ),
 			function () use ( $plugin ): void {
 				$this->handleShowRequest( $plugin );
+			}
+		);
+		add_action(
+			'admin_post_' . $this->action( $plugin, 'forget' ),
+			function () use ( $plugin ): void {
+				$this->handleForgetRequest( $plugin );
 			}
 		);
 		add_action(
@@ -432,6 +438,23 @@ final class Support {
 	public function handleShowRequest( Plugin $plugin ): void {
 		check_admin_referer( $this->action( $plugin, 'show' ) );
 		$this->undismiss( $plugin, get_current_user_id() );
+		self::goBack();
+	}
+
+	/**
+	 * Forget the registration on this site so the form shows again, then go back to the page it
+	 * was on. For a mistyped address, or to register with a different one.
+	 *
+	 * @internal Hooked to `admin_post_{prefix}_support_forget`.
+	 *
+	 * @param Plugin $plugin The plugin.
+	 */
+	public function handleForgetRequest( Plugin $plugin ): void {
+		check_admin_referer( $this->action( $plugin, 'forget' ) );
+		if ( ! current_user_can( $this->capability ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'wp-foundation' ), 403 );
+		}
+		$this->forget( $plugin );
 		self::goBack();
 	}
 
@@ -578,7 +601,7 @@ final class Support {
 		$html .= '</div>';
 
 		if ( $this->offersRegistration() ) {
-			$html .= null === $registered ? $this->registrationForm( $plugin ) : $this->thanks( $registered );
+			$html .= null === $registered ? $this->registrationForm( $plugin ) : $this->thanks( $plugin, $registered );
 		}
 
 		$html .= '<p class="wpf-support__hide"><a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=' . $this->action( $plugin, 'dismiss' ) ), $this->action( $plugin, 'dismiss' ) ) ) . '">'
@@ -678,9 +701,10 @@ final class Support {
 	/**
 	 * Shown instead of the form once registered.
 	 *
+	 * @param Plugin                                                                                  $plugin     The plugin.
 	 * @param array{email: string, name: string, marketing: bool, plugin: string, registered_at: int} $registered Stored registration.
 	 */
-	private function thanks( array $registered ): string {
+	private function thanks( Plugin $plugin, array $registered ): string {
 		$message = '' !== $registered['name']
 			/* translators: %s: the registered user's name. */
 			? sprintf( __( 'Thanks for registering, %s.', 'wp-foundation' ), $registered['name'] )
@@ -691,6 +715,10 @@ final class Support {
 			/* translators: %s: the email address they registered with. */
 			$html .= '<p>' . esc_html( sprintf( __( 'If you haven’t yet, confirm your registration with the link emailed to %s. Can’t find it? Check your spam folder.', 'wp-foundation' ), $registered['email'] ) ) . '</p>';
 		}
+
+		$forget = $this->action( $plugin, 'forget' );
+		$html  .= '<p class="wpf-support__forget"><a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=' . $forget ), $forget ) ) . '">'
+			. esc_html__( 'Wrong address? Register with a different email', 'wp-foundation' ) . '</a></p>';
 
 		return $html . '</div>';
 	}
