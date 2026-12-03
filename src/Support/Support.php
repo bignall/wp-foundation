@@ -65,6 +65,8 @@ final class Support {
 
 	private bool $footer = true;
 
+	private bool $confirmByEmail = false;
+
 	private ?string $reviewUrl = null;
 
 	private string $heading = '';
@@ -98,11 +100,15 @@ final class Support {
 	 * @param RegistrationHandler $handler    Delivers each registration.
 	 * @param array<string>       $perks      What registering gets the user, one short line each.
 	 * @param string              $privacyUrl Your privacy policy.
+	 * @param bool                $confirmByEmail Whether the receiving end emails people a link to
+	 *                                            confirm (double opt-in). The box then tells them
+	 *                                            to look for it.
 	 */
-	public function registration( RegistrationHandler $handler, array $perks = array(), string $privacyUrl = '' ): self {
-		$this->handler    = $handler;
-		$this->perks      = array_values( $perks );
-		$this->privacyUrl = $privacyUrl;
+	public function registration( RegistrationHandler $handler, array $perks = array(), string $privacyUrl = '', bool $confirmByEmail = false ): self {
+		$this->handler        = $handler;
+		$this->perks          = array_values( $perks );
+		$this->privacyUrl     = $privacyUrl;
+		$this->confirmByEmail = $confirmByEmail;
 		return $this;
 	}
 
@@ -295,7 +301,7 @@ final class Support {
 	 * `admin-post.php` action names.
 	 *
 	 * @param Plugin $plugin The plugin.
-	 * @param string $what   'register' or 'dismiss'.
+	 * @param string $what   'register', 'dismiss' or 'show'.
 	 */
 	public function action( Plugin $plugin, string $what ): string {
 		return "{$plugin->prefix()}_support_{$what}";
@@ -325,6 +331,12 @@ final class Support {
 			'admin_post_' . $this->action( $plugin, 'dismiss' ),
 			function () use ( $plugin ): void {
 				$this->handleDismissRequest( $plugin );
+			}
+		);
+		add_action(
+			'admin_post_' . $this->action( $plugin, 'show' ),
+			function () use ( $plugin ): void {
+				$this->handleShowRequest( $plugin );
 			}
 		);
 		add_action(
@@ -411,6 +423,31 @@ final class Support {
 	}
 
 	/**
+	 * Show the box again for the current user, then go back to the page it was on.
+	 *
+	 * @internal Hooked to `admin_post_{prefix}_support_show`.
+	 *
+	 * @param Plugin $plugin The plugin.
+	 */
+	public function handleShowRequest( Plugin $plugin ): void {
+		check_admin_referer( $this->action( $plugin, 'show' ) );
+		$this->undismiss( $plugin, get_current_user_id() );
+		self::goBack();
+	}
+
+	/**
+	 * Show the box again for a user who hid it.
+	 *
+	 * @param Plugin $plugin The plugin.
+	 * @param int    $userId User id.
+	 */
+	public function undismiss( Plugin $plugin, int $userId ): void {
+		if ( $userId > 0 ) {
+			delete_user_meta( $userId, $this->dismissedKey( $plugin ) );
+		}
+	}
+
+	/**
 	 * Hide the box for a user.
 	 *
 	 * @param Plugin $plugin The plugin.
@@ -463,7 +500,13 @@ final class Support {
 			false
 		);
 
-		$plugin->notices()->flash( 'success', __( 'Thanks for registering!', 'wp-foundation' ) );
+		$plugin->notices()->flash(
+			'success',
+			$this->confirmByEmail
+				/* translators: %s: the email address they registered with. */
+				? sprintf( __( 'Thanks for registering! To finish, click the link in the email just sent to %s. If it isn’t there in a few minutes, check your spam folder.', 'wp-foundation' ), $registration->email )
+				: __( 'Thanks for registering!', 'wp-foundation' )
+		);
 
 		/**
 		 * Fires after a user registers.
@@ -546,11 +589,29 @@ final class Support {
 	}
 
 	/**
-	 * The admin footer line: thanks, support and review links.
+	 * The admin footer line: thanks, support and review links, and a way back to the box for a
+	 * user who hid it.
 	 *
 	 * @param Plugin $plugin The plugin.
 	 */
 	public function footerText( Plugin $plugin ): string {
+		$text = $this->footerThanks( $plugin );
+
+		if ( $this->isDismissed( $plugin, get_current_user_id() ) ) {
+			$action = $this->action( $plugin, 'show' );
+			$text  .= ' <a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=' . $action ), $action ) ) . '">'
+				. esc_html__( 'Show the support box', 'wp-foundation' ) . '</a>';
+		}
+
+		return $text;
+	}
+
+	/**
+	 * The footer's thanks, support and review links.
+	 *
+	 * @param Plugin $plugin The plugin.
+	 */
+	private function footerThanks( Plugin $plugin ): string {
 		$support = '<a href="' . esc_url( $this->supportUrl( $plugin ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'support its development', 'wp-foundation' ) . '</a>';
 		$review  = $this->reviewLink( $plugin );
 
@@ -596,11 +657,13 @@ final class Support {
 
 		$html .= '<p class="wpf-support__consent"><label><input type="checkbox" name="wpf_support[marketing]" value="1"> '
 			/* translators: %s: who sends the email, e.g. a company name. */
-			. esc_html( sprintf( __( 'Also email me tips and news from %s. Unsubscribe any time.', 'wp-foundation' ), $author ) )
+			. esc_html( sprintf( __( 'Also send me regular tips and news from %s.', 'wp-foundation' ), $author ) )
 			. '</label></p>';
 
+		/* translators: %s: who sends the email, e.g. a company name. */
+		$privacy = esc_html( sprintf( __( 'Registering means %s will occasionally email you about updates to their plugins. Unsubscribe any time.', 'wp-foundation' ), $author ) ) . ' ';
 		/* translators: %s: who receives the registration, e.g. a company name. */
-		$privacy = esc_html( sprintf( __( 'Registering sends your name, email address, site address, plugin version, WordPress version and language to %s.', 'wp-foundation' ), $author ) );
+		$privacy .= esc_html( sprintf( __( 'Registering sends your name, email address, site address, plugin version, WordPress version and language to %s.', 'wp-foundation' ), $author ) );
 		if ( '' !== $this->privacyUrl ) {
 			$privacy .= ' <a href="' . esc_url( $this->privacyUrl ) . '" target="_blank" rel="noopener">' . esc_html__( 'Privacy policy', 'wp-foundation' ) . '</a>';
 		}
@@ -623,7 +686,13 @@ final class Support {
 			? sprintf( __( 'Thanks for registering, %s.', 'wp-foundation' ), $registered['name'] )
 			: __( 'Thanks for registering.', 'wp-foundation' );
 
-		return '<div class="wpf-support__register wpf-support__register--done"><p>' . esc_html( $message ) . '</p></div>';
+		$html = '<div class="wpf-support__register wpf-support__register--done"><p>' . esc_html( $message ) . '</p>';
+		if ( $this->confirmByEmail ) {
+			/* translators: %s: the email address they registered with. */
+			$html .= '<p>' . esc_html( sprintf( __( 'If you haven’t yet, confirm your registration with the link emailed to %s. Can’t find it? Check your spam folder.', 'wp-foundation' ), $registered['email'] ) ) . '</p>';
+		}
+
+		return $html . '</div>';
 	}
 
 	/**

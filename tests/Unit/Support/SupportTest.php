@@ -56,6 +56,12 @@ final class SupportTest extends TestCase {
 				return true;
 			}
 		);
+		Functions\when( 'delete_user_meta' )->alias(
+			function ( int $id, string $key ): bool {
+				unset( $this->userMeta[ $id ][ $key ] );
+				return true;
+			}
+		);
 		Functions\when( 'get_file_data' )->alias(
 			fn ( string $file, array $headers ): array => array_key_exists( 'Name', $headers ) ? array( 'Name' => 'Acme Bookings' ) : array( 'Version' => $this->headerVersion )
 		);
@@ -176,6 +182,21 @@ final class SupportTest extends TestCase {
 		self::assertStringContainsString( 'Support development', $html );
 	}
 
+	public function test_with_email_confirmation_the_box_says_to_confirm(): void {
+		$plugin  = $this->plugin();
+		$support = Support::make( 'https://example.com/support/' )->registration( $this->handler(), confirmByEmail: true );
+		$support->process( $plugin, array( 'email' => 'rosa@example.com' ) );
+
+		self::assertStringContainsString( 'click the link in the email just sent to rosa@example.com', $plugin->notices()->pending()[0]['message'] );
+		self::assertStringContainsString( 'confirm your registration with the link emailed to rosa@example.com', $support->render( $plugin ) );
+
+		$plain = $this->plugin();
+		$this->support( $this->handler() )->process( $plain, array( 'email' => 'rosa@example.com' ) );
+		$pending = $plain->notices()->pending();
+		self::assertSame( 'Thanks for registering!', end( $pending )['message'] );
+		self::assertStringNotContainsString( 'confirm your registration', $this->support( $this->handler() )->render( $plain ) );
+	}
+
 	public function test_support_only_box_has_no_form(): void {
 		$html = $this->support()->render( $this->plugin() );
 
@@ -218,6 +239,21 @@ final class SupportTest extends TestCase {
 		self::assertStringContainsString( 'https://example.com/support/?plugin=acme-bookings', $footer );
 		self::assertStringContainsString( 'https://wordpress.org/support/plugin/acme-bookings/reviews/#new-post', $footer );
 		self::assertStringNotContainsString( 'leave a review', $this->support()->reviewUrl( '' )->footerText( $this->plugin() ) );
+	}
+
+	public function test_footer_offers_to_show_the_box_again_once_hidden(): void {
+		$support = $this->support();
+		$plugin  = $this->plugin();
+		self::assertStringNotContainsString( 'Show the support box', $support->footerText( $plugin ) );
+
+		$support->dismiss( $plugin, 7 );
+		$footer = $support->footerText( $plugin );
+		self::assertStringContainsString( 'Show the support box', $footer );
+		self::assertStringContainsString( 'action=acme_bookings_support_show&_wpnonce=abc', $footer );
+
+		$support->undismiss( $plugin, 7 );
+		self::assertFalse( $support->isDismissed( $plugin, 7 ) );
+		self::assertStringNotContainsString( 'Show the support box', $support->footerText( $plugin ) );
 	}
 
 	public function test_remote_handler_posts_json_and_needs_a_2xx(): void {

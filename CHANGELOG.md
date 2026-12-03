@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `Support\Support`: once a user hides the box, the admin footer line on the plugin's screens
+  offers **Show the support box** to bring it back. `undismiss()` does the same in code.
+- `Support\Support::registration()`: `confirmByEmail: true` for receivers that send a
+  confirmation link. The success notice and the box then tell people to click it and to check
+  their spam folder.
+
+### Changed
+
+- `Support\Support`: the registration form now says registering means occasional emails about
+  plugin updates, and the marketing checkbox asks for regular tips and news on top of that.
+
 ## [0.1.8] - 2026-12-02
 
 ### Added

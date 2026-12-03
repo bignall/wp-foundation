@@ -29,10 +29,12 @@ screens with a line linking to the support page and the plugin's review form on 
   feature depend on it: a plugin on WordPress.org may not lock features behind registration.
 - **Nothing leaves the site until the user submits the form.** The form says exactly what is sent:
   name, email address, site address, plugin version, WordPress version and language.
-- **Marketing email has its own checkbox**, unticked. Registering alone is not consent to a
-  newsletter. `Registration::$marketing` is true only when the box was ticked.
-- **Only on the plugin's own screens, and hideable.** Each user can hide the box for good with
-  **Hide this**. Only users with `manage_options` see it (change with `->capability()`).
+- **Two levels of email, both stated on the form.** The form says registering means occasional
+  emails about plugin updates, with an unsubscribe. Regular tips and news have their own
+  unticked checkbox, so registering alone is not consent to a newsletter.
+  `Registration::$marketing` is true only when the box was ticked.
+- **Only on the plugin's own screens, and hideable.** Each user can hide the box with
+  **Hide this**, and bring it back with **Show the support box** in the admin footer line. Only users with `manage_options` see it (change with `->capability()`).
 
 ## Where the box shows
 
@@ -61,7 +63,9 @@ plugin sent each supporter.
 When the form is submitted, the framework checks the nonce and capability, validates the email
 address and passes a `Registration` to your handler. The registration is stored on the site only
 if the handler returns true. The user sees a success or error notice either way. After that, the
-form is replaced by "Thanks for registering".
+form is replaced by "Thanks for registering". If your receiving end emails a confirmation link
+(double opt-in), pass `confirmByEmail: true` to `registration()`: the notice and the box then
+tell people to click it, and to check their spam folder.
 
 ### Sending to your own endpoint
 
