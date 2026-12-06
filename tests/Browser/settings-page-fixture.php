@@ -16,6 +16,7 @@ namespace {
 	const ABSPATH = __DIR__;
 
 	$root = dirname( __DIR__, 2 ) . '/src/Settings/';
+	require dirname( __DIR__, 2 ) . '/src/Admin/Tabs.php';
 	require $root . 'Settings.php';
 	require $root . 'Fields.php';
 	require $root . 'SettingsPage.php';
@@ -102,12 +103,13 @@ namespace {
 	$page->render();
 	$body = ob_get_clean();
 
+	$tabs   = file_get_contents( \Bignall\WPFoundation\Admin\Tabs::assetPath( 'tabs.js' ) );
 	$js     = file_get_contents( SettingsPage::assetPath( 'settings-page.js' ) );
-	$css    = file_get_contents( SettingsPage::assetPath( 'settings-page.css' ) );
+	$css    = file_get_contents( \Bignall\WPFoundation\Admin\Tabs::assetPath( 'tabs.css' ) ) . file_get_contents( SettingsPage::assetPath( 'settings-page.css' ) );
 	$saved  = in_array( 'saved', $argv, true )
 		? '<div id="setting-error-settings_updated" class="notice notice-success"><p><strong>Settings saved.</strong></p></div>'
 		: '';
 	$config = json_encode( $page->scriptConfig() );
 
-	echo "<!doctype html><html><head><meta charset=\"utf-8\"><style>body{font:14px sans-serif;margin:0 20px}{$css}</style></head><body>{$saved}{$body}<script>{$js}({$config});</script></body></html>";
+	echo "<!doctype html><html><head><meta charset=\"utf-8\"><style>body{font:14px sans-serif;margin:0 20px}{$css}</style></head><body>{$saved}{$body}<script>{$tabs}</script><script>{$js}({$config});</script></body></html>";
 }

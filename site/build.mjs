@@ -33,6 +33,7 @@ const summaries = {
 	multisite: 'Network activation, new sites, deleted sites, and how to handle very large networks.',
 	settings: 'Keep settings in one option: defaults, per-request cache, sanitizing, registration and field names.',
 	'settings-page': 'A tabbed settings page with one Save button, unsaved-change warnings, and fields password managers can\'t fill in.',
+	tabs: 'Tabs for any admin form, such as a post\'s edit screen: badges, unsaved-change dots, and back to the same tab after saving.',
 	notices: 'Show a notice on the next admin page after a form redirects, without writing it yourself.',
 	prefixing: 'Bundle the library safely alongside other plugins by prefixing it with Strauss.',
 	releasing: 'Build a small release zip that leaves out Composer\'s dev tools, and check the prefixing.',

@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `Admin\Tabs`: the settings page's tabs, for any admin form, such as a post's edit screen. A tab
+  can have a badge ("3", "on") and a "needs attention" mark. Saving comes back to the same tab even
+  when the save redirects and drops the `#anchor`, as a post's Update does. `warnOnLeave()` asks
+  before leaving with unsaved changes. Scripts talk to it through DOM events (`wpf-tabs:show`,
+  `wpf-tabs:change`, `wpf-tabs:open`, `wpf-tabs:check`, `wpf-tabs:reset`), so it works whichever
+  prefixed copy printed it. See docs/tabs.md.
+- `Settings\SettingsPage::tabsId()`: the id of the page's tabs container.
+
+### Changed
+
+- `Settings\SettingsPage` is built on `Admin\Tabs`. It works as before. Its tab markup now uses
+  the `wpf-tabs__` classes (`wpf-tabs__tab`, `wpf-tabs__panel`, `wpf-tabs__strip`,
+  `wpf-tabs__frame`) instead of `wpf-settings__tab`, `__panel`, `__tabs` and `__frame`.
+
 ## [0.1.10] - 2026-12-02
 
 ### Added

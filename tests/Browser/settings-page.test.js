@@ -28,7 +28,7 @@ const URL = 'https://site.test/wp-admin/tools.php?page=acme-settings';
 	} );
 
 	const selected = () => page.$eval( '[aria-selected=true]', ( t ) => t.getAttribute( 'aria-controls' ) );
-	const visible = () => page.$$eval( '.wpf-settings__panel', ( ps ) => ps.filter( ( p ) => ! p.hidden ).map( ( p ) => p.id ) );
+	const visible = () => page.$$eval( '.wpf-tabs__panel', ( ps ) => ps.filter( ( p ) => ! p.hidden ).map( ( p ) => p.id ) );
 	const status = () => page.textContent( '.wpf-settings__status' );
 
 	// ----- Tabs -----
@@ -60,7 +60,7 @@ const URL = 'https://site.test/wp-admin/tools.php?page=acme-settings';
 	assert.equal( await status(), '' );
 	await page.fill( '#acme_settings-label', 'Changed' );
 	assert.equal( await status(), 'Unsaved changes: General' );
-	assert.equal( await page.$eval( '#acme-general-tab', ( t ) => t.classList.contains( 'wpf-settings__tab--changed' ) ), true, 'tab gets a dot' );
+	assert.equal( await page.$eval( '#acme-general-tab', ( t ) => t.classList.contains( 'wpf-tabs__tab--changed' ) ), true, 'tab gets a dot' );
 	await page.click( '#acme-mode-tab' );
 	await page.check( '#acme_settings-mode-1' );
 	assert.equal( await status(), 'Unsaved changes: General, Mode' );
@@ -146,14 +146,14 @@ const URL = 'https://site.test/wp-admin/tools.php?page=acme-settings';
 	// ----- Narrow screens: the chosen tab scrolls into view -----
 	await p2.setViewportSize( { width: 260, height: 600 } );
 	await p2.goto( URL + '#acme-mode' );
-	assert.ok( await p2.$eval( '.wpf-settings__tabs', ( s ) => s.scrollLeft > 0 ), 'tab strip scrolls to the chosen tab' );
+	assert.ok( await p2.$eval( '.wpf-tabs__strip', ( s ) => s.scrollLeft > 0 ), 'tab strip scrolls to the chosen tab' );
 
 	// ----- Without JavaScript, every tab is shown -----
 	const ctx = await browser.newContext( { javaScriptEnabled: false } );
 	const p3 = await ctx.newPage();
 	await p3.route( 'https://site.test/**', ( route ) => route.fulfill( { status: 200, body: html(), contentType: 'text/html' } ) );
 	await p3.goto( URL );
-	assert.equal( await p3.$$eval( '.wpf-settings__panel', ( ps ) => ps.filter( ( p ) => p.offsetHeight > 0 ).length ), 3, 'all panels show without JavaScript' );
+	assert.equal( await p3.$$eval( '.wpf-tabs__panel', ( ps ) => ps.filter( ( p ) => p.offsetHeight > 0 ).length ), 3, 'all panels show without JavaScript' );
 
 	await browser.close();
 	console.log( 'Settings page: all browser checks passed.' );

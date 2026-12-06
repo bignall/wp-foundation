@@ -12,159 +12,29 @@
 		return;
 	}
 	var strings = config.strings || {};
-	var panels = Array.prototype.slice.call( form.querySelectorAll( '.wpf-settings__panel' ) );
-	var tabs = Array.prototype.slice.call( form.querySelectorAll( '.wpf-settings__tab' ) );
-	var strip = form.querySelector( '.wpf-settings__tabs' );
+	var box = document.getElementById( config.tabs );
 	var bar = form.querySelector( '.wpf-settings__bar' );
 	var status = form.querySelector( '.wpf-settings__status' );
-	var saved = {};
-	var submitting = false;
-	var active = '';
 
-	function tabFor( id ) {
-		return tabs.filter( function ( tab ) {
-			return tab.getAttribute( 'aria-controls' ) === id;
-		} )[ 0 ];
-	}
-
-	// The settings form's own fields in a panel, not ones that belong to another form.
-	function snapshot( panel ) {
-		var parts = [];
-		Array.prototype.forEach.call( panel.querySelectorAll( '[name]' ), function ( field ) {
-			if ( field.form !== form || ! field.name || field.disabled ) {
-				return;
-			}
-			if ( ( 'checkbox' === field.type || 'radio' === field.type ) && ! field.checked ) {
-				return;
-			}
-			if ( 'SELECT' === field.tagName && field.multiple ) {
-				Array.prototype.forEach.call( field.selectedOptions, function ( option ) {
-					parts.push( field.name + '=' + option.value );
-				} );
-				return;
-			}
-			parts.push( field.name + '=' + field.value );
-		} );
-		return parts.join( '&' );
-	}
-
-	// ----- Tabs ------------------------------------------------------------------------------
-
-	function activate( id, focus ) {
-		if ( ! id || ! panels.some( function ( panel ) {
-			return panel.id === id;
-		} ) ) {
-			id = panels.length ? panels[ 0 ].id : '';
-		}
-		active = id;
-		if ( ! tabs.length ) {
-			return;
-		}
-		panels.forEach( function ( panel ) {
-			panel.hidden = panel.id !== id;
-		} );
-		tabs.forEach( function ( tab ) {
-			var on = tab.getAttribute( 'aria-controls' ) === id;
-			tab.setAttribute( 'aria-selected', on ? 'true' : 'false' );
-			tab.setAttribute( 'tabindex', on ? '0' : '-1' );
-			if ( on ) {
-				// On narrow screens the tabs scroll sideways: keep the chosen one in view.
-				if ( tab.offsetLeft < strip.scrollLeft || tab.offsetLeft + tab.offsetWidth > strip.scrollLeft + strip.clientWidth ) {
-					strip.scrollLeft = tab.offsetLeft - 24;
-				}
-				if ( focus ) {
-					tab.focus();
-				}
-			}
-		} );
-	}
-
-	function remember() {
-		if ( tabs.length && window.history && history.replaceState ) {
-			history.replaceState( null, '', '#' + active );
-		}
-	}
-
-	// Open the tab holding the address's #anchor, and scroll to it.
-	function fromHash( scroll ) {
-		var target = null;
-		if ( location.hash.length > 1 ) {
-			try {
-				target = document.getElementById( decodeURIComponent( location.hash.slice( 1 ) ) );
-			} catch ( e ) {
-				target = null;
-			}
-		}
-		var panel = target && target.closest ? target.closest( '.wpf-settings__panel' ) : null;
-		if ( panel && ! form.contains( panel ) ) {
-			panel = null;
-		}
-		activate( panel ? panel.id : '', false );
-		if ( scroll && panel ) {
-			if ( target === panel && strip ) {
-				strip.scrollIntoView( { block: 'start' } );
-				window.scrollBy( 0, -46 ); // Below the admin bar.
-			} else {
-				target.scrollIntoView( { block: 'center' } );
-			}
-		}
-	}
-
-	if ( tabs.length ) {
-		form.classList.add( 'wpf-settings--tabs' );
-		fromHash( false );
-		// After the browser's own jump to the #anchor, which comes once the page has loaded.
-		window.addEventListener( 'load', function () {
-			setTimeout( function () {
-				fromHash( true );
-			} );
-		} );
-		window.addEventListener( 'hashchange', function () {
-			fromHash( true );
-		} );
-
-		tabs.forEach( function ( tab ) {
-			tab.addEventListener( 'click', function ( e ) {
-				e.preventDefault();
-				activate( tab.getAttribute( 'aria-controls' ), false );
-				remember();
-			} );
-		} );
-		strip.addEventListener( 'keydown', function ( e ) {
-			var keys = { ArrowLeft: -1, ArrowRight: 1, Home: 'first', End: 'last' };
-			if ( ! ( e.key in keys ) ) {
-				return;
-			}
-			e.preventDefault();
-			var i = tabs.indexOf( tabFor( active ) );
-			var step = keys[ e.key ];
-			i = 'first' === step ? 0 : 'last' === step ? tabs.length - 1 : ( i + step + tabs.length ) % tabs.length;
-			activate( tabs[ i ].getAttribute( 'aria-controls' ), true );
-			remember();
-		} );
-	} else {
-		activate( '', false );
-	}
-
-	// ----- Unsaved changes -------------------------------------------------------------------
+	// The tabs, their switching, deep links and unsaved-change dots are WP Foundation's Tabs
+	// (tabs.js), which runs first. This script adds what's particular to a settings page.
 
 	function check() {
-		var changed = [];
-		panels.forEach( function ( panel ) {
-			var dirty = snapshot( panel ) !== saved[ panel.id ];
-			var tab = tabFor( panel.id );
-			if ( tab ) {
-				tab.classList.toggle( 'wpf-settings__tab--changed', dirty );
-			}
-			if ( dirty ) {
-				changed.push( tab ? tab.firstChild.textContent : '' );
-			}
+		if ( box ) {
+			box.dispatchEvent( new CustomEvent( 'wpf-tabs:check' ) );
+		}
+	}
+
+	// ----- Unsaved changes, listed in the save bar ---------------------------------------------
+
+	if ( box ) {
+		box.addEventListener( 'wpf-tabs:change', function ( e ) {
+			var changed = ( e.detail && e.detail.changed ) || [];
+			bar.classList.toggle( 'wpf-settings__bar--changed', changed.length > 0 );
+			status.textContent = changed.length
+				? ( strings.unsaved || '%s' ).replace( '%s', changed.filter( Boolean ).join( ', ' ) )
+				: '';
 		} );
-		bar.classList.toggle( 'wpf-settings__bar--changed', changed.length > 0 );
-		status.textContent = changed.length
-			? ( strings.unsaved || '%s' ).replace( '%s', changed.filter( Boolean ).join( ', ' ) )
-			: '';
-		return changed.length > 0;
 	}
 
 	// ----- Fields browsers and password managers must not fill in ---------------------------
@@ -209,14 +79,15 @@
 	}
 
 	restore();
-	form.addEventListener( 'input', function () {
-		restore();
-		check();
-	} );
-	form.addEventListener( 'change', function () {
-		restore();
-		check();
-	} );
+	// After the field has noted what was typed. Tabs has counted the change by then, so if a
+	// value was put back, have it look again.
+	function restoreAndCheck() {
+		if ( restore() ) {
+			check();
+		}
+	}
+	form.addEventListener( 'input', restoreAndCheck );
+	form.addEventListener( 'change', restoreAndCheck );
 	if ( guarded.length ) {
 		// Some fill fields without any event, so look again now and then.
 		setInterval( function () {
@@ -228,20 +99,13 @@
 
 	// ----- Saving ----------------------------------------------------------------------------
 
-	window.addEventListener( 'beforeunload', function ( e ) {
-		if ( ! submitting && check() ) {
-			e.preventDefault();
-			e.returnValue = '';
-			return '';
-		}
-	} );
-
 	// Save comes back to the same tab, and Cmd/Ctrl+S saves.
 	form.addEventListener( 'submit', function () {
 		restore();
-		submitting = true;
+		var tab = box ? box.querySelector( '.wpf-tabs__tab[aria-selected="true"]' ) : null;
+		var active = tab ? tab.getAttribute( 'aria-controls' ) : '';
 		var referer = form.querySelector( 'input[name="_wp_http_referer"]' );
-		if ( referer && active && tabs.length ) {
+		if ( referer && active ) {
 			var search = location.search.replace( /([?&])settings-updated=[^&]*&?/, '$1' ).replace( /[?&]$/, '' );
 			referer.value = location.pathname + search + '#' + active;
 		}
@@ -255,12 +119,6 @@
 			}
 		}
 	} );
-
-	// "Settings saved." is at the top of the page, maybe out of sight: repeat it in the bar.
-	var done = document.querySelector( '#setting-error-settings_updated p' );
-	if ( done ) {
-		status.textContent = done.textContent;
-	}
 
 	// ----- Colour and media pickers ------------------------------------------------------------
 
@@ -321,7 +179,13 @@
 	} );
 
 	// What "unchanged" means, now that the pickers have set up their fields.
-	panels.forEach( function ( panel ) {
-		saved[ panel.id ] = snapshot( panel );
-	} );
+	if ( box ) {
+		box.dispatchEvent( new CustomEvent( 'wpf-tabs:reset' ) );
+	}
+
+	// "Settings saved." is at the top of the page, maybe out of sight: repeat it in the bar.
+	var done = document.querySelector( '#setting-error-settings_updated p' );
+	if ( done ) {
+		status.textContent = done.textContent;
+	}
 } )

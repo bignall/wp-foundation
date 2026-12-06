@@ -112,6 +112,9 @@ only included if the user ticks a consent box. See [docs/deactivation-survey.md]
 - `$plugin->settingsPage( $page )` adds a tabbed settings page for a `Settings` option: one Save
   button for every tab, unsaved-change warnings, field helpers, and secret fields that browsers and
   password managers can't fill in. See [docs/settings-page.md](docs/settings-page.md).
+- `( new Admin\Tabs( 'acme-item' ) )->tab( ... )->render()` prints the same tabs in any admin
+  form, such as a post's edit screen: comes back to the same tab after saving, badges, "needs
+  attention" marks and unsaved-change dots. See [docs/tabs.md](docs/tabs.md).
 - `$plugin->notices()->flash( 'success', 'Saved.' )` shows a notice on the user's next admin page,
   for forms that redirect after saving. Detail items are plain text, or
   `array( 'text' => ..., 'url' => ... )` to print an escaped link.
@@ -134,6 +137,7 @@ only included if the user ticks a consent box. See [docs/deactivation-survey.md]
 - [Multisite](docs/multisite.md)
 - [Settings](docs/settings.md)
 - [Settings page](docs/settings-page.md)
+- [Tabs](docs/tabs.md)
 - [Flash notices](docs/notices.md)
 - [Share links and share tags](docs/share.md)
 - [Support box and registration](docs/support.md)
