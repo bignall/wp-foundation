@@ -81,6 +81,7 @@ final class SettingsPageTest extends TestCase {
 			}
 		);
 		Functions\when( 'wp_register_style' )->justReturn( true );
+		Functions\when( 'wp_script_is' )->justReturn( false );
 		Functions\when( 'wp_enqueue_script' )->alias(
 			function ( string $handle ): void {
 				$this->enqueued[] = 'script:' . $handle;
@@ -150,13 +151,15 @@ final class SettingsPageTest extends TestCase {
 		self::assertStringContainsString( 'action="https://site.test/wp-admin/options.php" id="acme_settings-form" class="wpf-settings"', $html );
 		self::assertStringContainsString( 'name="option_page" value="acme_settings"', $html );
 		self::assertStringContainsString( 'role="tablist"', $html );
-		self::assertStringContainsString( '<a class="wpf-settings__tab" role="tab" id="acme-general-tab" href="#acme-general" aria-controls="acme-general">General', $html );
+		self::assertStringContainsString( '<div class="wpf-tabs" id="acme_settings-tabs" data-wpf-tabs data-wpf-tabs-warn>', $html, 'The tabs are Tabs, and leaving with changes asks first.' );
+		self::assertStringContainsString( '<a class="wpf-tabs__tab" role="tab" id="acme-general-tab" href="#acme-general" aria-controls="acme-general"><span class="wpf-tabs__label">General</span>', $html );
 		self::assertStringContainsString( 'href="#acmelook"', $html, 'Ids are made safe.' );
-		self::assertStringContainsString( '<section class="wpf-settings__panel" id="acmelook" role="tabpanel" aria-labelledby="acmelook-tab"><h2 class="wpf-settings__title">How it looks</h2>', $html );
+		self::assertStringContainsString( '<section class="wpf-tabs__panel" id="acmelook" data-wpf-label="Look" role="tabpanel" aria-labelledby="acmelook-tab"><h2 class="wpf-settings__title">How it looks</h2>', $html );
 		self::assertStringContainsString( 'name="acme_settings[label]"', $html );
 		self::assertStringContainsString( 'name="acme_settings[accent]"', $html );
 		self::assertSame( 1, substr_count( $html, 'type="submit"' ), 'One Save button for every tab.' );
 		self::assertStringContainsString( 'class="wpf-settings__status" aria-live="polite"', $html );
+		self::assertMatchesRegularExpression( '#<div class="wpf-tabs__frame">.*<div class="wpf-settings__bar">.*</div></div></div></form>#s', $html, 'The save bar is inside the frame.' );
 	}
 
 	public function test_a_single_tab_has_no_tab_strip(): void {
@@ -254,12 +257,15 @@ final class SettingsPageTest extends TestCase {
 		$page->enqueue();
 		self::assertContains( 'style:wp-color-picker', $this->enqueued );
 		self::assertNotContains( 'media', $this->enqueued );
-		self::assertSame( array( 'jquery', 'wp-color-picker' ), $this->deps );
+		self::assertCount( 3, $this->deps );
+		self::assertStringStartsWith( 'wpf-tabs-', $this->deps[0], 'The page script runs after the tabs script.' );
+		self::assertSame( array( 'jquery', 'wp-color-picker' ), array_slice( $this->deps, 1 ) );
+		self::assertContains( 'script:' . $this->deps[0], $this->enqueued );
 
 		$script = $this->inline['script:wpf-settings-acme-settings'];
 		self::assertStringStartsWith( '/**', $script );
 		self::assertStringEndsWith( '"}});', $script );
-		self::assertStringContainsString( '({"form":"acme_settings-form","strings":{"unsaved":"Unsaved changes: %s"', $script );
+		self::assertStringContainsString( '({"form":"acme_settings-form","tabs":"acme_settings-tabs","strings":{"unsaved":"Unsaved changes: %s"', $script );
 		self::assertStringContainsString( '.wpf-settings__bar', $this->inline['style:wpf-settings-acme-settings'] );
 
 		self::assertSame( 1, substr_count( $this->render( $page ), '<form ' ), 'Printed once, from the kept body.' );
@@ -282,7 +288,7 @@ final class SettingsPageTest extends TestCase {
 
 		self::assertNotContains( 'style:wp-color-picker', $this->enqueued );
 		self::assertContains( 'media', $this->enqueued );
-		self::assertSame( array(), $this->deps );
+		self::assertCount( 1, $this->deps, 'Only the tabs script.' );
 	}
 
 	public function test_nothing_for_users_without_the_capability(): void {

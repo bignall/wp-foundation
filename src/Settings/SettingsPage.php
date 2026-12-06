@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace Bignall\WPFoundation\Settings;
 
+use Bignall\WPFoundation\Admin\Tabs;
+
 /**
  * An admin page for one `Settings` option, with a tab per section and one Save button for all of
  * them.
@@ -23,7 +25,7 @@ namespace Bignall\WPFoundation\Settings;
  *
  *     Plugin::create( __FILE__ )->settingsPage( $page );
  *
- * What the page does:
+ * What the page does (the tabs are `Tabs`):
  *
  * - The tabs switch without reloading. Every tab is in one form, so Save saves them all: an
  *   option can't be split across forms, because an unticked checkbox isn't submitted and would
@@ -210,6 +212,14 @@ final class SettingsPage {
 	}
 
 	/**
+	 * HTML id of the tabs' container (see `Tabs`). Your script can listen to it for the tabs'
+	 * events.
+	 */
+	public function tabsId(): string {
+		return sanitize_html_class( $this->settings->name() ) . '-tabs';
+	}
+
+	/**
 	 * The page's address, optionally opening a tab or scrolling to a field in one.
 	 *
 	 * @param string $anchor A tab id, or the id of anything inside a tab.
@@ -282,10 +292,11 @@ final class SettingsPage {
 		if ( '' === $script ) {
 			return;
 		}
-		$deps = array();
+		$deps = array( Tabs::enqueue() );
 		if ( in_array( 'color', $this->used, true ) ) {
 			wp_enqueue_style( 'wp-color-picker' );
-			$deps = array( 'jquery', 'wp-color-picker' );
+			$deps[] = 'jquery';
+			$deps[] = 'wp-color-picker';
 		}
 		if ( in_array( 'media', $this->used, true ) ) {
 			wp_enqueue_media();
@@ -310,6 +321,7 @@ final class SettingsPage {
 	public function scriptConfig(): array {
 		return array(
 			'form'    => $this->formId(),
+			'tabs'    => $this->tabsId(),
 			'strings' => array(
 				/* translators: %s: names of the tabs with unsaved changes, e.g. "General, Email". */
 				'unsaved' => __( 'Unsaved changes: %s', 'wp-foundation' ),
@@ -348,43 +360,36 @@ final class SettingsPage {
 			( $this->before )( $this );
 		}
 
-		$fields  = new Fields( $this->settings );
-		$several = count( $this->tabs ) > 1;
+		$fields = new Fields( $this->settings );
+		$tabs   = ( new Tabs( $this->tabsId(), __( 'Settings sections', 'wp-foundation' ) ) )->warnOnLeave();
+		foreach ( $this->tabs as $id => $tab ) {
+			$tabs->tab(
+				$id,
+				$tab['label'],
+				static function () use ( $tab, $fields ): void {
+					printf( '<h2 class="wpf-settings__title">%s</h2><table class="form-table" role="presentation">', esc_html( $tab['title'] ) );
+					( $tab['build'] )( $fields );
+					echo '</table>';
+				}
+			);
+		}
+		$tabs->footer(
+			static function (): void {
+				echo '<div class="wpf-settings__bar">';
+				submit_button( __( 'Save changes', 'wp-foundation' ), 'primary', 'submit', false );
+				echo '<span class="wpf-settings__status" aria-live="polite"></span></div>';
+			}
+		);
+
 		printf(
 			'<form method="post" action="%1$s" id="%2$s" class="wpf-settings%3$s">',
 			esc_url( admin_url( 'options.php' ) ),
 			esc_attr( $this->formId() ),
-			$several ? '' : ' wpf-settings--single'
+			count( $this->tabs ) > 1 ? '' : ' wpf-settings--single'
 		);
 		settings_fields( $this->settings->group() );
-
-		if ( $several ) {
-			echo '<nav class="wpf-settings__tabs" role="tablist" aria-label="' . esc_attr__( 'Settings sections', 'wp-foundation' ) . '">';
-			foreach ( $this->tabs as $id => $tab ) {
-				printf(
-					'<a class="wpf-settings__tab" role="tab" id="%1$s-tab" href="#%1$s" aria-controls="%1$s">%2$s<span class="wpf-settings__dot" aria-hidden="true"></span></a>',
-					esc_attr( $id ),
-					esc_html( $tab['label'] )
-				);
-			}
-			echo '</nav>';
-		}
-
-		echo '<div class="wpf-settings__frame">';
-		foreach ( $this->tabs as $id => $tab ) {
-			printf(
-				'<section class="wpf-settings__panel" id="%1$s"%2$s><h2 class="wpf-settings__title">%3$s</h2><table class="form-table" role="presentation">',
-				esc_attr( $id ),
-				$several ? ' role="tabpanel" aria-labelledby="' . esc_attr( $id ) . '-tab"' : '',
-				esc_html( $tab['title'] )
-			);
-			( $tab['build'] )( $fields );
-			echo '</table></section>';
-		}
-		echo '<div class="wpf-settings__bar">';
-		submit_button( __( 'Save changes', 'wp-foundation' ), 'primary', 'submit', false );
-		echo '<span class="wpf-settings__status" aria-live="polite"></span></div>';
-		echo '</div></form>';
+		$tabs->render();
+		echo '</form>';
 
 		if ( null !== $this->after ) {
 			( $this->after )( $this );

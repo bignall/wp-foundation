@@ -45,6 +45,10 @@ returns the page again.
 
 ## What the page does
 
+The tabs are [`Tabs`](tabs.md), which you can also use in other forms, such as a post's edit
+screen. The page's tabs container is `#{option name}-tabs` (`$page->tabsId()`), for listening to
+its events.
+
 - **Tabs.** One panel shows at a time, and the tabs switch without reloading. The tab strip is an
   accessible tab list: arrow keys, Home and End move between tabs. On narrow screens it scrolls
   sideways and keeps the chosen tab in view. With a single tab there is no strip.
