@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.11] - 2026-12-05
+
 ### Added
 
 - `Admin\Tabs`: the settings page's tabs, for any admin form, such as a post's edit screen. A tab
@@ -172,7 +174,8 @@ All notable changes to this project are documented here. The format follows
 - Multisite support: network activation and uninstall, new-site setup, table cleanup on site deletion.
 - Deactivation survey with configurable reasons, local storage, a remote handler and consent for the site URL.
 
-[Unreleased]: https://github.com/bignall/wp-foundation/compare/0.1.10...HEAD
+[Unreleased]: https://github.com/bignall/wp-foundation/compare/0.1.11...HEAD
+[0.1.11]: https://github.com/bignall/wp-foundation/compare/0.1.10...0.1.11
 [0.1.10]: https://github.com/bignall/wp-foundation/compare/0.1.9...0.1.10
 [0.1.9]: https://github.com/bignall/wp-foundation/compare/0.1.8...0.1.9
 [0.1.8]: https://github.com/bignall/wp-foundation/compare/0.1.7...0.1.8
